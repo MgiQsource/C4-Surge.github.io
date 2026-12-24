@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C4 SURGE — Fortnite</title>
+<meta name="description" content="C4 SURGE: progi Storm Surge, rozgrzewka, plan gry na mapie, dziennik meczów i Power Ranking dla graczy Fortnite.">
+<style>
+:root {
+  --bg: #0a0a12;
+  --text: #e5e7eb;
+  --text-dim: #9ca3af;
+  --accent-1: #6366f1;
+  --accent-2: #a855f7;
+  --accent-3: #ec4899;
+  --accent-4: #06b6d4;
+  --accent-5: #10b981;
+  --accent-6: #f59e0b;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+}
+
+.bg-orbs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.3; will-change: transform; }
+.orb-1 { width: 520px; height: 520px; background: var(--accent-1); top: -200px; left: -150px; animation: float1 26s ease-in-out infinite; }
+.orb-2 { width: 460px; height: 460px; background: var(--accent-3); bottom: -160px; right: -150px; animation: float2 32s ease-in-out infinite; }
+.orb-3 { width: 360px; height: 360px; background: var(--accent-4); top: 38%; left: 44%; animation: float3 24s ease-in-out infinite; }
+
+@keyframes float1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(80px,60px) scale(1.1)} 66%{transform:translate(-40px,100px) scale(.9)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-100px,-80px) scale(1.15)} }
+@keyframes float3 { 0%,100%{transform:translate(-50%,-50%) scale(1)} 33%{transform:translate(-30%,-70%) scale(1.2)} 66%{transform:translate(-70%,-40%) scale(.85)} }
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  background: rgba(15, 15, 25, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.02) inset, 0 1px 0 rgba(255,255,255,.05) inset;
+  animation: containerIn .8s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes containerIn { from{opacity:0;transform:translateY(24px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
+
+header { text-align: center; margin-bottom: 1.5rem; }
+
+.logo-badge {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  font-weight: 800; font-size: 1.1rem; letter-spacing: .05em;
+  margin-bottom: .8rem;
+  box-shadow: 0 0 30px rgba(139,92,246,.4), 0 0 60px rgba(99,102,241,.2);
+  animation: badgePulse 3s ease-in-out infinite;
+}
+.logo-badge::before {
+  content: '';
+  position: absolute; inset: -2px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+  z-index: -1; opacity: .6; filter: blur(10px);
+}
+@keyframes badgePulse {
+  0%,100% { box-shadow:0 0 30px rgba(139,92,246,.4),0 0 60px rgba(99,102,241,.2); transform:translateY(0) }
+  50% { box-shadow:0 0 45px rgba(139,92,246,.65),0 0 90px rgba(99,102,241,.35); transform:translateY(-3px) }
+}
+
+h1 {
+  font-size: 2.1rem; font-weight: 700; letter-spacing: -.03em;
+  background: linear-gradient(135deg,#fff 0%,#a78bfa 45%,#06b6d4 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  margin-bottom: .3rem;
+  animation: shimmer 5s ease-in-out infinite;
+}
+@keyframes shimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+.tagline { color: var(--text-dim); font-size: .88rem; letter-spacing: .02em; }
+
+.tabs {
+  position: relative;
+  display: flex;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.tab-btn {
+  position: relative; z-index: 2;
+  flex: 1 1 0;
+  background: none; border: none;
+  padding: .75rem .4rem;
+  font-size: .8rem; font-weight: 700;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: 10px;
+  transition: color .3s ease;
+  font-family: inherit;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.tab-btn:hover { color: #fff; }
+.tab-btn.active { color: #fff; }
+
+.tab-indicator {
+  position: absolute; z-index: 1;
+  top: 4px; bottom: 4px; left: 4px;
+  width: calc((100% - 8px) / 8);
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(139,92,246,.55), 0 0 0 1px rgba(255,255,255,.1) inset;
+  transition: transform .5s cubic-bezier(.68,-.45,.27,1.4);
+  will-change: transform;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: contentIn .45s ease-out; }
+@keyframes contentIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+.panel {
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 16px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s, background .3s;
+}
+.panel::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle 300px at var(--mx,50%) var(--my,50%), rgba(139,92,246,.15), transparent 70%);
+  opacity: 0; transition: opacity .4s; pointer-events: none;
+}
+.panel:hover { border-color: rgba(139,92,246,.25); background: rgba(255,255,255,.03); }
+.panel:hover::before { opacity: 1; }
+
+.panel h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .4rem; color: #fff; letter-spacing: -.01em; }
+.panel h3 { font-size: 1rem; font-weight: 600; margin-bottom: .9rem; color: #fff; letter-spacing: -.01em; }
+.subtitle { color: var(--text-dim); font-size: .88rem; margin-bottom: 1.3rem; }
+.highlight { color: var(--accent-2); font-weight: 700; }
+
+/* Thresholds */
+.thresholds { display: flex; flex-direction: column; gap: .85rem; }
+.threshold-row {
+  display: grid; grid-template-columns: 110px 1fr 50px; gap: 1rem; align-items: center;
+  opacity: 0;
+  animation: rowIn .5s cubic-bezier(.4,0,.2,1) var(--delay) forwards;
+}
+@keyframes rowIn { from{opacity:0;transform:translateX(-16px)} to{opacity:1;transform:translateX(0)} }
+.threshold-label { font-size: .85rem; color: var(--text); font-weight: 600; }
+.threshold-bar-wrap { background: rgba(255,255,255,.05); border-radius: 100px; height: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,.04); position: relative; }
+.threshold-bar {
+  height: 100%; width: var(--pct);
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2) 50%, var(--accent-3));
+  border-radius: 100px;
+  transform-origin: left center;
+  animation: barGrow .9s cubic-bezier(.4,0,.2,1) var(--delay) both;
+  box-shadow: 0 0 14px rgba(168,85,247,.5);
+  position: relative;
+}
+.threshold-bar::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent); border-radius: 100px 100px 0 0; }
+@keyframes barGrow { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+.threshold-value { font-size: 1rem; font-weight: 700; color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Slider */
+.calc label { display: block; font-size: .72rem; color: var(--text-dim); margin-bottom: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.calc-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.15rem; }
+input[type="range"] {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 6px; background: rgba(255,255,255,.08);
+  border-radius: 100px; outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 20px; height: 20px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 14px rgba(139,92,246,.7), 0 0 0 4px rgba(139,92,246,.15);
+  transition: transform .15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  border: none; border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 14px rgba(139,92,246,.7);
+}
+.calc-value {
+  min-width: 65px; text-align: right;
+  font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg,#a78bfa,#06b6d4);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; letter-spacing: -.02em;
+}
+.calc-result { min-height: 42px; }
+.calc-label { font-size: .72rem; color: var(--text-dim); margin-bottom: .5rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.calc-zones { display: flex; flex-wrap: wrap; gap: .45rem; }
+
+.badge {
+  display: inline-flex; align-items: center;
+  padding: .35rem .75rem; border-radius: 100px;
+  font-size: .75rem; font-weight: 700; letter-spacing: .02em;
+  animation: badgeIn .3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes badgeIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+.badge-off { background: rgba(156,163,175,.12); color: #9ca3af; border: 1px solid rgba(156,163,175,.25); }
+.badge-safe { background: rgba(16,185,129,.14); color: #34d399; border: 1px solid rgba(16,185,129,.3); }
+.badge-danger { background: rgba(239,68,68,.14); color: #f87171; border: 1px solid rgba(239,68,68,.35); box-shadow: 0 0 12px rgba(239,68,68,.15); }
+
+/* Note */
+.note {
+  display: flex; gap: 1rem; align-items: flex-start;
+  background: linear-gradient(135deg, rgba(245,158,11,.09), rgba(239,68,68,.05));
+  border: 1px solid rgba(245,158,11,.22);
+  border-left: 3px solid #f59e0b;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  font-size: .88rem; color: var(--text);
+  position: relative; overflow: hidden;
+  transition: border-color .3s, background .3s;
+}
+.note:hover { border-color: rgba(245,158,11,.45); background: linear-gradient(135deg, rgba(245,158,11,.13), rgba(239,68,68,.08)); }
+.note-icon { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; color: #000; display: grid; place-items: center; font-weight: 800; font-size: .85rem; box-shadow: 0 0 16px rgba(245,158,11,.5); }
+.note strong { color: #fbbf24; }
+
+/* WARM-UP */
+.warmup-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.warmup-total { font-size: .75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.warmup-total span { color: var(--accent-2); font-size: .95rem; }
+.accordion { display: flex; flex-direction: column; gap: .7rem; }
+.acc-item {
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 14px; background: rgba(255,255,255,.02);
+  overflow: hidden;
+  transition: border-color .3s, background .3s;
+  opacity: 0;
+  animation: slideIn .5s cubic-bezier(.4,0,.2,1) var(--delay) forwards;
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+.acc-item:hover { border-color: rgba(139,92,246,.25); background: rgba(255,255,255,.03); }
+.acc-item.open { border-color: rgba(139,92,246,.35); background: rgba(139,92,246,.04); }
+.acc-header { display: flex; align-items: center; gap: 1rem; padding: .95rem 1.2rem; cursor: pointer; user-select: none; }
+.acc-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; color: #fff; box-shadow: 0 0 18px rgba(139,92,246,.45); }
+.acc-title-wrap { flex: 1; min-width: 0; }
+.acc-time { font-size: .7rem; color: var(--accent-2); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .15rem; }
+.acc-title { font-size: .95rem; color: #fff; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-chevron { flex-shrink: 0; width: 20px; height: 20px; color: var(--text-dim); transition: transform .35s cubic-bezier(.4,0,.2,1), color .3s; }
+.acc-item.open .acc-chevron { transform: rotate(180deg); color: var(--accent-2); }
+.acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.4,0,.2,1); }
+.acc-item.open .acc-body { grid-template-rows: 1fr; }
+.acc-body-inner { overflow: hidden; min-height: 0; }
+.acc-content { padding: 0 1.2rem 1.2rem 1.2rem; font-size: .88rem; color: var(--text-dim); line-height: 1.65; }
+.acc-content p { margin-bottom: .8rem; }
+.acc-content ul { list-style: none; padding: 0; margin-bottom: .9rem; }
+.acc-content ul li { position: relative; padding-left: 1.15rem; margin-bottom: .4rem; }
+.acc-content ul li::before { content: ''; position: absolute; left: 0; top: .55em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 8px rgba(168,85,247,.6); }
+.map-code-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: .7rem; }
+.map-code {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: rgba(139,92,246,.1);
+  border: 1px solid rgba(139,92,246,.28);
+  border-radius: 8px; padding: .4rem .7rem;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: .8rem; color: #c4b5fd; font-weight: 600; letter-spacing: .03em;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+.map-code:hover { background: rgba(139,92,246,.18); border-color: rgba(139,92,246,.5); transform: translateY(-1px); }
+.map-code.copied { background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.4); color: #6ee7b7; }
+.copy-icon { width: 14px; height: 14px; opacity: .7; }
+
+.warmup-progress { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,.06); }
+.progress-label { display: flex; justify-content: space-between; font-size: .72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-bottom: .55rem; }
+.progress-label span:last-child { color: var(--accent-2); }
+.progress-track { height: 6px; background: rgba(255,255,255,.06); border-radius: 100px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3)); border-radius: 100px; transition: width .6s cubic-bezier(.4,0,.2,1); box-shadow: 0 0 12px rgba(168,85,247,.5); }
+
+/* Tourney links */
+.tourney-links { display: flex; flex-direction: column; gap: .6rem; }
+.tourney-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .8rem 1rem;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 10px;
+  text-decoration: none; color: var(--text);
+  transition: border-color .3s, background .3s, transform .2s;
+}
+.tourney-link:hover { border-color: rgba(139,92,246,.35); background: rgba(139,92,246,.06); transform: translateX(4px); }
+.tourney-link .name { font-weight: 600; font-size: .9rem; color: #fff; }
+.tourney-link .url { font-size: .72rem; color: var(--text-dim); font-family: 'SF Mono', monospace; }
+.tourney-link .arrow { color: var(--accent-2); font-size: 1.1rem; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  body { padding: 1rem .75rem; }
+  .container { padding: 1.5rem; border-radius: 20px; }
+  h1 { font-size: 1.6rem; }
+  .panel { padding: 1.2rem; }
+  .threshold-row { grid-template-columns: 80px 1fr 42px; gap: .7rem; }
+  .threshold-label { font-size: .72rem; }
+  .tab-btn { padding: .65rem .3rem; font-size: .68rem; }
+  .calc-value { font-size: 1.35rem; min-width: 52px; }
+  .acc-title { font-size: .85rem; }
+  .acc-header { padding: .8rem .9rem; gap: .7rem; }
+  .acc-content { padding: 0 .9rem .9rem .9rem; }
+  .map-code { font-size: .72rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.tools { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.8rem; }
+.tools button, .tools label { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:var(--text); border-radius:8px; padding:.45rem .7rem; font-family:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+.tools button.active { background:var(--accent-1); border-color:var(--accent-2); }
+.tools input[type=color] { width:42px; height:34px; border:none; background:none; cursor:pointer; }
+#mapView { position:relative; width:100%; aspect-ratio:1; overflow:hidden; border-radius:12px; background:#14141f; touch-action:none; cursor:crosshair; }
+#mapStage { position:absolute; inset:0; transform-origin:0 0; }
+#mapStage img, #mapStage canvas { position:absolute; inset:0; width:100%; height:100%; }
+#mapStage img { object-fit:contain; -webkit-user-drag:none; }
+.tools button.map-on { background:var(--accent-3); }
+.countdown { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
+.countdown div { flex:1 1 200px; padding:.7rem 1rem; border-radius:12px; border:1px solid rgba(168,85,247,.35); font-size:.8rem; }
+.countdown b { display:block; font-size:1.3rem; color:#fff; }
+#notes { width:100%; margin-top:.8rem; padding:.8rem; border-radius:12px; background:rgba(255,255,255,.04); color:var(--text); border:1px solid rgba(255,255,255,.1); font:inherit; }
+#mapView:fullscreen { aspect-ratio:auto; }
+#mapView:fullscreen #mapStage { width:100vmin; height:100vmin; }
+.timer { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; font-weight:700; }
+.timer button, .start-timer { background:var(--accent-1); color:#fff; border:none; border-radius:8px; padding:.4rem .8rem; margin-top:.6rem; cursor:pointer; }
+.log-form { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+.log-form input, .log-form select, .log-form button { background:#1b1b2a; color:var(--text); border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:.55rem; font:inherit; }
+.log-form input { flex:1 1 90px; min-width:0; }
+.log-form button { background:var(--accent-1); cursor:pointer; }
+.pr { position:relative; z-index:1; max-width:960px; margin:1rem auto; padding:1.2rem; border-radius:20px; background:rgba(15,15,25,.82); border:1px solid rgba(168,85,247,.3); }
+@media (min-width:1500px) { .pr { position:absolute; top:2rem; right:1rem; margin:0; width:min(380px, calc((100vw - 960px) / 2 - 2rem)); } }
+.pr input { width:100%; padding:.6rem .8rem; margin:.6rem 0; border-radius:10px; background:#1b1b2a; color:var(--text); border:1px solid rgba(255,255,255,.12); font:inherit; }
+.pr table { width:100%; border-collapse:collapse; font-size:.82rem; }
+.pr th, .pr td { text-align:left; padding:.3rem .2rem; border-bottom:1px solid rgba(255,255,255,.06); }
+.pr td:last-child, .pr th:last-child { text-align:right; }
+.pr a { color:#c4b5fd; }
+#prSummary { font-size:.85rem; margin-bottom:.6rem; }
+@media (min-width:1500px) { .pr.pr-left { right:auto; left:1rem; } }
+.pr select { width:100%; padding:.6rem; margin:.3rem 0; border-radius:10px; background:#1b1b2a; color:var(--text); border:1px solid rgba(255,255,255,.12); }
+#chat[hidden], #oldChat[hidden] { display:none; }
+#chat, #oldChat { height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:.5rem; margin-bottom:.8rem; }
+#chat div, #oldChat div { max-width:85%; padding:.6rem .8rem; border-radius:12px; background:rgba(255,255,255,.06); font-size:.88rem; }
+#chat div.me, #oldChat div.me { align-self:flex-end; background:var(--accent-1); }
+.news { list-style:none; } .news li { padding:.8rem 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:.88rem; }
+.news b { display:block; color:#fff; }
+@media (max-width:640px) { .tab-btn { font-size:.58rem; letter-spacing:0; padding:.65rem .1rem; } }
+#fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
+.dock { position:fixed; right:1rem; bottom:1rem; z-index:60; display:flex; gap:.4rem; }
+.dock button, .dock label { background:#1b1b2a; color:#fff; border:1px solid var(--accent-2); border-radius:100px; padding:.5rem .8rem; cursor:pointer; font-size:.85rem; box-shadow:0 0 16px var(--accent-2); }
+.tab-btn:active, .dock button:active, .tools button:active { transform:scale(.92); }
+.panel { transition:transform .25s, border-color .3s, box-shadow .3s; }
+.panel:hover { box-shadow:0 0 30px rgba(139,92,246,.18); }
+#welcome { position:fixed; inset:0; z-index:100; background:rgba(10,10,18,.96); display:flex; overflow:auto; padding:1rem; }
+#welcome[hidden] { display:none; }
+.welcome-box { margin:auto; max-width:560px; width:100%; padding:1.5rem; border-radius:20px; border:1px solid var(--accent-2); box-shadow:0 0 40px var(--accent-2); background:#11111c; }
+.welcome-box ul { margin:.8rem 0 1.2rem 1.2rem; font-size:.9rem; }
+.points { margin-bottom:.8rem; padding:.9rem; border-radius:12px; border:1px solid rgba(255,255,255,.1); }
+.points label { display:inline-block; margin:.5rem .5rem 0 0; font-size:.75rem; }
+.points input { display:block; width:110px; padding:.4rem; border-radius:8px; background:#1b1b2a; color:var(--text); border:1px solid rgba(255,255,255,.12); }
+@media (max-width:640px) { .tabs { flex-wrap:wrap; } .tab-btn { flex:1 1 25%; font-size:.62rem; } .tab-btn.active { background:var(--accent-1); } .tab-indicator { display:none; } }
+</style>
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="logo-badge">C4</div>
+    <h1>Storm Surge</h1>
+    <p class="tagline">Fortnite Chapter 8 · Surge · Warm-up · Events</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="surge">Surge</button>
+    <button class="tab-btn" data-tab="warmup">Warm-up</button>
+    <button class="tab-btn" data-tab="tournaments">Events</button>
+    <button class="tab-btn" data-tab="plan">Game Plan</button>
+    <button class="tab-btn" data-tab="news">News</button>
+    <button class="tab-btn" data-tab="log">Match Log</button>
+    <button class="tab-btn" data-tab="coach">Coach</button>
+    <button class="tab-btn" data-tab="points">Points</button>
+    <div class="tab-indicator"></div>
+  </div>
+
+  <div class="countdown" id="countdown"></div>
+
+  <!-- SURGE -->
+  <div id="surge" class="tab-content active">
+    <div class="panel">
+      <h2>Thresholds</h2>
+      <p class="subtitle">When living players exceed a zone's threshold, the lowest-damage players take <span class="highlight">25 HP per 5s</span> — bypassing shield.</p>
+      <div class="thresholds" id="thresholds"></div>
+    </div>
+    <div class="panel">
+      <h3>Live calculator</h3>
+      <div class="calc">
+        <label for="playerCount">Living players</label>
+        <div class="calc-row">
+          <input type="range" id="playerCount" min="0" max="100" value="80">
+          <div class="calc-value" id="playerValue">80</div>
+        </div>
+        <div class="calc-result" id="calcResult"></div>
+      </div>
+    </div>
+    <div class="note">
+      <div class="note-icon">!</div>
+      <div><strong>Below 30 players</strong> — Storm Surge is disabled. No damage is applied in small lobbies.</div>
+    </div>
+  </div>
+
+  <!-- WARM-UP -->
+  <div id="warmup" class="tab-content">
+    <div class="panel">
+      <div class="warmup-header">
+        <div>
+          <h2>Warm-up Routine</h2>
+          <p class="subtitle" style="margin-bottom:0;">Structured pre-session routine — aim, build, edit, realistics.</p>
+        </div>
+        <div class="warmup-total">Total <span>≈ 45 min</span></div>
+      </div>
+      <div class="timer"><span id="timerText">Wybierz blok i włącz timer</span><button id="timerStop">Stop</button></div>
+      <div class="accordion" id="accordion"></div>
+      <div class="warmup-progress">
+        <div class="progress-label"><span>Routine progress</span><span id="progressPct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <div id="tournaments" class="tab-content">
+    <div class="panel">
+      <h2>Competitive Hub</h2>
+      <p class="subtitle">Live events and leaderboards.</p>
+      <div class="tourney-links">
+        <a class="tourney-link" href="https://fortnitetracker.com/events" target="_blank" rel="noopener">
+          <div><div class="name">Fortnite Tracker — Events</div><div class="url">fortnitetracker.com/events</div></div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="tourney-link" href="https://fortnitetracker.com/leaderboards" target="_blank" rel="noopener">
+          <div><div class="name">Global Leaderboards</div><div class="url">fortnitetracker.com/leaderboards</div></div>
+          <span class="arrow">→</span>
+        </a>
+      </div>
+    </div>
+    <div class="note">
+      <div class="note-icon">i</div>
+      <div><strong>Sezon 2027:</strong> FNCS Majors to teraz kwalifikacje do Fortnite World Championship, gra się w trio.</div>
+    </div>
+  </div>
+  <div id="plan" class="tab-content">
+    <div class="panel">
+      <h2>Plan gry na turniej</h2>
+      <p class="subtitle">Kółko myszy lub dwa palce przybliżają. „Przesuń” przesuwa mapę.</p>
+      <div class="tools">
+        <button data-map="br" class="map-on">Battle Royale</button>
+        <button data-map="oasis">Reload: Oasis</button>
+      </div>
+      <div class="tools">
+        <button data-tool="move">✋ Przesuń</button>
+        <button data-tool="pen" class="active">✏️ Ołówek</button>
+        <button data-tool="arrow">➜ Strzałka</button>
+        <button data-tool="circle">◯ Koło</button>
+        <button data-tool="line">／ Linia</button>
+        <button data-tool="rect">▢ Kwadrat</button>
+        <button data-tool="pin">📍 Gracz 1-2-3</button>
+        <input type="color" id="color" value="#ffdd00" title="Kolor">
+        <button id="zoomIn">＋</button><button id="zoomOut">－</button><button id="zoomReset">1:1</button>
+        <button id="undo">↶ Cofnij</button><button id="clear">Wyczyść</button>
+        <button id="save">Zapisz rysunek</button>
+        <button id="full">⛶ Pełny ekran</button>
+        <label>Własna mapa<input type="file" id="mapFile" accept="image/*" hidden></label>
+      </div>
+      <p class="subtitle">Rysunki i notatki zapisują się w tej przeglądarce.</p>
+      <div id="mapView"><div id="mapStage">
+        <img id="mapImg" src="https://fortnite-api.com/images/map.png" alt="Mapa Fortnite (jeśli się nie ładuje, użyj „Własna mapa”)">
+        <canvas id="draw" width="2048" height="2048"></canvas>
+      </div></div>
+      <textarea id="notes" rows="5" placeholder="Notatki: gdzie lądujemy, rotacja, kto co niesie…"></textarea>
+    </div>
+  </div>
+
+  <div id="log" class="tab-content">
+    <div class="panel">
+      <h2>Dziennik meczów</h2>
+      <p class="subtitle">Wpisuj każdą grę turniejową. Po kilku zobaczysz, co poprawić.</p>
+      <div class="log-form">
+        <input id="logPlace" type="number" min="1" max="100" placeholder="Miejsce">
+        <input id="logKills" type="number" min="0" max="99" placeholder="Eliminacje">
+        <select id="logReason">
+          <option>Zły drop</option><option>Rotacja</option><option>Storm Surge</option><option>Przegrany fight</option><option>Third party</option><option>Endgame</option><option>Wygrana</option>
+        </select>
+        <button id="logAdd">Dodaj mecz</button>
+        <button id="logUndo">Usuń ostatni</button>
+      </div>
+      <p id="logStats"></p>
+      <ul class="news" id="logList"></ul>
+    </div>
+  </div>
+
+  <div id="coach" class="tab-content">
+    <div class="panel">
+      <h2>Coach</h2>
+      <p class="subtitle">Pomocnik z gotową wiedzą. To nie jest prawdziwe AI: rozpoznaje słowa kluczowe.</p>
+      <div class="tools">
+        <button id="showChat" class="active">Czat</button>
+        <button id="showOld">Stare</button>
+        <button id="resetChat">Reset</button>
+        <button id="deleteOld" hidden>🗑 Usuń stare</button>
+      </div>
+      <div id="chat"></div>
+      <div id="oldChat" class="chatbox" hidden></div>
+      <div class="log-form">
+        <input id="ask" placeholder="Np. jak rotować?">
+        <button id="askBtn">Zapytaj</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="points" class="tab-content">
+    <div class="panel">
+      <h2>Punkty w turniejach</h2>
+      <p class="subtitle">Europa. Ostatnie znalezione progi, stan na 24.12.2026. Przy następnym cupie próg może być inny. Lista nie jest pełna i nie aktualizuje się sama.</p>
+      <div id="pointsList"></div>
+      <p class="subtitle"><a href="https://fortnitetracker.com/events" target="_blank" rel="noopener" style="color:#c4b5fd">Wyniki turniejów na Fortnite Tracker</a></p>
+    </div>
+  </div>
+
+  <div id="news" class="tab-content">
+    <div class="panel">
+      <h2>Fortnite Competitive</h2>
+      <p class="subtitle">Wiadomości z gry odświeżają się same. Lista Competitive: stan na 23 grudnia 2026.</p>
+      <h3>Na żywo z gry</h3>
+      <p class="subtitle" id="liveInfo">Ładowanie…</p>
+      <ul class="news" id="liveNews"></ul>
+      <h3 style="margin-top:1.2rem">Competitive</h3>
+      <ul class="news">
+        <li><b>Nowe nazwy od 2027</b>Global Championship → World Championship, FNCS Majors → World Championship Qualifiers, Reload Elite Series → Reload Championship.</li>
+        <li><b>Powrót trio</b>Battle Royale w World Championship 2027 gra się w trzyosobowych drużynach.</li>
+        <li><b>Terminy</b>Reload Championship Qualifier 1: 16–31 stycznia. World Championship Qualifier 1: 13–28 lutego. Finał: wrzesień 2027.</li>
+        <li><b>Esports World Cup 2027</b>Fortnite Reload wraca, gra się w duetach.</li>
+        <li><b>Serwery</b>Od grudnia 2026 NA East zastępuje NA Central.</li>
+      </ul>
+      <div class="tourney-links" style="margin-top:1rem">
+        <a class="tourney-link" href="https://www.fortnite.com/competitive/" target="_blank" rel="noopener"><div class="name">Oficjalna strona Competitive</div><span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside class="pr pr-left">
+  <h3>Moje rankingi EU</h3>
+  <p class="subtitle" style="margin:0">Wpisz swoje wyniki. Strona je zapamięta.</p>
+  <select id="myMode"><option>Battle Royale</option><option>Reload</option></select>
+  <input id="myTop" type="number" min="1" placeholder="Miejsce (top)">
+  <input id="myRank" placeholder="Ranga, np. Champion">
+  <input id="myPr" type="number" min="0" placeholder="PR">
+  <button class="start-timer" id="mySave">Zapisz</button>
+  <table><thead><tr><th>Tryb</th><th>Top</th><th>Ranga</th><th>PR</th></tr></thead><tbody id="myBody"></tbody></table>
+  <p id="myInfo" class="subtitle" style="margin:.6rem 0 0"></p>
+</aside>
+
+<aside class="pr">
+  <h3>Power Ranking EU</h3>
+  <p class="subtitle" style="margin:0">Top 25 z oficjalnej strony, kopia może być nieaktualna. Nie odświeża się sama.</p>
+  <input id="prSearch" type="search" placeholder="Wpisz nick z gry…">
+  <div id="prSummary"></div>
+  <details id="prAdd">
+    <summary>Dodaj gracza spoza Top 25</summary>
+    <input id="prNick" placeholder="Nick">
+    <input id="prRank" type="number" min="1" placeholder="Miejsce (top)">
+    <input id="prPoints" type="number" min="0" placeholder="PR">
+    <button class="start-timer" id="prSave">Zapisz gracza</button>
+  </details>
+  <table><thead><tr><th>Top</th><th>Nick</th><th>PR</th></tr></thead><tbody id="prBody"></tbody></table>
+  <p class="subtitle" style="margin:.6rem 0 0"><a href="https://www.fortnite.com/competitive/power-rankings?region=EU" target="_blank" rel="noopener">Pełny ranking na fortnite.com</a></p>
+</aside>
+
+<div id="welcome" hidden>
+  <div class="welcome-box">
+    <div class="tools">
+      <button data-lang="en">English</button>
+      <button data-lang="pl">Polski</button>
+      <button data-lang="de">Deutsch</button>
+    </div>
+    <h2 id="wTitle"></h2>
+    <p id="wText"></p>
+    <ul id="wList"></ul>
+    <button class="start-timer" id="wNext"></button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+<div class="dock">
+  <button id="theme" title="Zmień kolory">🎨</button>
+  <button id="backup" title="Pobierz kopię danych">💾 Kopia</button>
+  <label title="Wczytaj kopię">📂 Wczytaj<input id="restore" type="file" accept=".json" hidden></label>
+  <button id="toTop" title="Na górę">↑</button>
+</div>
+
+<script>
+/* DATA */
+const THRESHOLDS = [
+  { zone: 'Zones 2–3', value: 90 },
+  { zone: 'Zone 4',    value: 75 },
+  { zone: 'Zone 5',    value: 60 },
+  { zone: 'Zone 6',    value: 50 },
+  { zone: 'Zone 7',    value: 40 },
+  { zone: 'Zone 8',    value: 40 },
+];
+
+const WARMUP = [
+  { time: 'Block 1 · 5 min', title: 'Aim Activation — Teadoh’s Warm-Up Course', color: 'var(--accent-4)', code: '7264-2987-8032',
+    description: 'Quick 5-minute loop to wake up your crosshair before anything else. Fast reps, low pressure, instant feedback.',
+    bullets: ['AR tracking — smooth crosshair movement on moving targets', 'Shotgun flick — snap to target, one-tap, reset', 'SMG spray control — short bursts, adjust mid-spray', 'Moving target tracking — keep the beam on a strafing bot'] },
+  { time: 'Block 2 · 10 min', title: 'Tracking & Flicks — Skaavok Aim Trainer V4', color: 'var(--accent-1)', code: '8022-6842-4965',
+    description: 'The gold-standard aim trainer. Ten minutes here is worth more than an hour of ranked warm-up deaths.',
+    bullets: ['Tracking scenarios — smooth, ascended, reactive', 'Flick training — static targets appearing randomly', 'Close-range shotgun aim — flick + confirm', 'AR tracking at varying distances', 'Stats tracking — watch your accuracy, not just your ego'] },
+  { time: 'Block 3 · 5 min', title: 'Piece Control — Raider’s Piece Control Map', color: 'var(--accent-2)', code: '6818-9762-8690',
+    description: 'Piece control is the difference between “I hit shots” and “I win fights.” Five focused minutes of cone jumps and wall replaces.',
+    bullets: ['Cone jumps — fast, clean, no wasted mats', 'Wall replace drills — take the wall, take the box', 'Box-fighting scenarios — control the space, not just the shot', 'Ramp rush speed drills — build while moving forward'] },
+  { time: 'Block 4 · 5 min', title: 'Editing — Billy Bicep’s Edit Course World', color: 'var(--accent-3)', code: '7223-1982-4573',
+    description: 'Progressive edit course — start easy, finish with triple edits. The goal is clean timing, not a world record.',
+    bullets: ['Single edits — window, door, triangle', 'Double edits — floor + cone', 'Triple edits — wall + floor + cone', 'Edit-reset drills — smooth, no hesitation'] },
+  { time: 'Block 5 · 10 min', title: 'Realistic Fights — Finest’s Realistics 1v1', color: 'var(--accent-5)', code: '2192-4592-8415',
+    description: 'The closest thing to a real mid-game fight without risking rank points. Random loot, building enabled, health resets between rounds.',
+    bullets: ['Random loot each round — adapt, don’t rely on a loadout', 'Building enabled — real fight pacing', 'Health resets between rounds — every round matters', 'Best of 5 or 10 — short series, high focus'] },
+  { time: 'Block 6 · 10 min', title: 'Free Build / 1v1 Build Fights — UNC 1v1 Build Fights Speed', color: 'var(--accent-6)', code: '5283-7442-6481',
+    description: 'Finish the warm-up with pure build fights. Fast arena resets every 3 minutes — perfect for getting reps without waiting.',
+    bullets: ['Fast arena reset — build every 3 minutes', 'Free-for-all building — no downtime, constant reps', '1v1 build fights — test everything you warmed up', 'Optional: Martoz 1v1 Build Fights (9860-3691-4813) if you want no-terrain pure 1v1s'] },
+];
+
+/* BUILD THRESHOLDS */
+const thresholdsEl = document.getElementById('thresholds');
+const MAX_T = 90;
+THRESHOLDS.forEach((t, i) => {
+  const delay = 0.15 + i * 0.08;
+  const row = document.createElement('div');
+  row.className = 'threshold-row';
+  row.style.setProperty('--delay', `${delay}s`);
+  const pct = (t.value / MAX_T) * 100;
+  row.innerHTML = `
+    <div class="threshold-label">${t.zone}</div>
+    <div class="threshold-bar-wrap"><div class="threshold-bar" style="--pct:${pct}%;--delay:${delay}s"></div></div>
+    <div class="threshold-value">${t.value}</div>`;
+  thresholdsEl.appendChild(row);
+});
+
+/* ACCORDION */
+const chevronSVG = `<svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+const copySVG = `<svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+
+function buildAccordion(container, items) {
+  items.forEach((w, i) => {
+    const delay = 0.15 + i * 0.08;
+    const item = document.createElement('div');
+    item.className = 'acc-item';
+    item.style.setProperty('--delay', `${delay}s`);
+    const bulletsHTML = w.bullets.map(b => `<li>${b}</li>`).join('');
+    const codeHTML = w.code && w.code !== '—' ? `<div class="map-code-row"><span class="map-code" data-code="${w.code}">${copySVG}<span>${w.code}</span></span></div>` : '';
+    item.innerHTML = `
+      <div class="acc-header">
+        <div class="acc-num" style="background:linear-gradient(135deg,${w.color},var(--accent-2));">${i + 1}</div>
+        <div class="acc-title-wrap"><div class="acc-time">${w.time}</div><div class="acc-title">${w.title}</div></div>
+        ${chevronSVG}
+      </div>
+      <div class="acc-body"><div class="acc-body-inner"><div class="acc-content">
+        <p>${w.description}</p><ul>${bulletsHTML}</ul>${codeHTML}
+      </div></div></div>`;
+    container.appendChild(item);
+  });
+}
+
+buildAccordion(document.getElementById('accordion'), WARMUP);
+
+const warmupAccItems = document.querySelectorAll('#accordion .acc-item');
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+
+function updateWarmupProgress() {
+  const open = document.querySelectorAll('#accordion .acc-item.open').length;
+  const pct = warmupAccItems.length === 0 ? 0 : Math.round((open / warmupAccItems.length) * 100);
+  progressFill.style.width = `${pct}%`;
+  progressPct.textContent = `${pct}%`;
+}
+
+warmupAccItems.forEach(item => {
+  item.querySelector('.acc-header').addEventListener('click', () => {
+    item.classList.toggle('open');
+    updateWarmupProgress();
+  });
+});
+
+/* COPY MAP CODE */
+document.querySelectorAll('.map-code').forEach(el => {
+  el.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const code = el.dataset.code;
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = code; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    el.classList.add('copied');
+    const span = el.querySelector('span:last-child');
+    span.textContent = 'Copied!';
+    setTimeout(() => { span.textContent = code; el.classList.remove('copied'); }, 1500);
+  });
+});
+
+/* TABS */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabContents = document.querySelectorAll('.tab-content');
+const indicator = document.querySelector('.tab-indicator');
+
+tabBtns.forEach((btn, i) => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    tabContents.forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    indicator.style.transform = `translateX(${i * 100}%)`;
+  });
+});
+
+/* SURGE CALCULATOR */
+const playerCount = document.getElementById('playerCount');
+const playerValue = document.getElementById('playerValue');
+const calcResult = document.getElementById('calcResult');
+
+function updateSliderTrack() {
+  const pct = (playerCount.value / playerCount.max) * 100;
+  playerCount.style.background = `linear-gradient(90deg,#6366f1 0%,#a855f7 ${pct}%,rgba(255,255,255,.08) ${pct}%)`;
+}
+
+function updateCalc() {
+  const count = parseInt(playerCount.value, 10);
+  playerValue.textContent = count;
+  updateSliderTrack();
+  if (count < 30) {
+    calcResult.innerHTML = '<span class="badge badge-off">✕ Surge disabled — below 30 players</span>';
+    return;
+  }
+  const triggered = THRESHOLDS.filter(t => count > t.value);
+  if (triggered.length === 0) {
+    calcResult.innerHTML = '<span class="badge badge-safe">✓ No surge active — below all thresholds</span>';
+  } else {
+    calcResult.innerHTML = `<div class="calc-label">Surge active in</div><div class="calc-zones">${triggered.map(t => `<span class="badge badge-danger">${t.zone}</span>`).join('')}</div>`;
+  }
+}
+
+playerCount.addEventListener('input', updateCalc);
+updateCalc();
+
+/* MOUSE SPOTLIGHT */
+document.querySelectorAll('.panel, .note').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  });
+});
+
+/* MAPA */
+const view = document.getElementById('mapView'), stage = document.getElementById('mapStage');
+const cv = document.getElementById('draw'), ctx = cv.getContext('2d');
+let tool = 'pen', zoom = 1, ox = 0, oy = 0, shapes = [], cur = null, last = null, pinch = 0;
+const pointers = new Map();
+
+function apply() {
+  const w = view.clientWidth;
+  ox = Math.min(0, Math.max(w - w * zoom, ox));
+  oy = Math.min(0, Math.max(w - w * zoom, oy));
+  stage.style.transform = `translate(${ox}px,${oy}px) scale(${zoom})`;
+}
+function zoomAt(factor, x = view.clientWidth / 2, y = view.clientWidth / 2) {
+  const z = Math.min(8, Math.max(1, zoom * factor));
+  ox = x - (x - ox) * z / zoom; oy = y - (y - oy) * z / zoom; zoom = z; apply();
+}
+function local(e) { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function onMap(e) {
+  const r = stage.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * 2048, (e.clientY - r.top) / r.height * 2048];
+}
+function paint(s) {
+  const [x1, y1] = s.pts[0], [x2, y2] = s.pts[s.pts.length - 1];
+  ctx.strokeStyle = s.color; ctx.lineWidth = s.width; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (s.tool === 'pin') {
+    const size = s.width * 3;
+    ctx.fillStyle = s.color; ctx.arc(x1, y1, size, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.font = `bold ${size * 1.3}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.n, x1, y1);
+    return;
+  }
+  if (s.tool === 'pen') { ctx.moveTo(x1, y1); s.pts.forEach(p => ctx.lineTo(...p)); }
+  else if (s.tool === 'circle') ctx.arc(x1, y1, Math.hypot(x2 - x1, y2 - y1), 0, Math.PI * 2);
+  else if (s.tool === 'rect') ctx.rect(x1, y1, x2 - x1, y2 - y1);
+  else {
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    if (s.tool === 'arrow') {
+      const a = Math.atan2(y2 - y1, x2 - x1), len = s.width * 4;
+      [-0.5, 0.5].forEach(d => { ctx.moveTo(x2, y2); ctx.lineTo(x2 - len * Math.cos(a + d), y2 - len * Math.sin(a + d)); });
+    }
+  }
+  ctx.stroke();
+}
+function redraw() { ctx.clearRect(0, 0, 2048, 2048); shapes.forEach(paint); if (cur) paint(cur); else persist(); }
+
+view.addEventListener('pointerdown', e => {
+  view.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, local(e));
+  if (pointers.size > 1) { cur = null; pinch = 0; redraw(); return; }
+  last = local(e);
+  if (tool !== 'move') cur = { tool, color: document.getElementById('color').value, width: 10 / Math.sqrt(zoom), pts: [onMap(e)], n: shapes.filter(x => x.tool === 'pin').length + 1 };
+});
+view.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, local(e));
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    pinch = d;
+  } else if (cur) { cur.pts.push(onMap(e)); redraw(); }
+  else if (tool === 'move' && last) {
+    const p = local(e); ox += p[0] - last[0]; oy += p[1] - last[1]; last = p; apply();
+  }
+});
+['pointerup', 'pointercancel'].forEach(type => view.addEventListener(type, e => {
+  pointers.delete(e.pointerId); pinch = 0; last = null;
+  if (cur && (cur.tool === 'pin' || cur.pts.length > 1)) shapes.push(cur);
+  cur = null; redraw();
+}));
+view.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...local(e)); }, { passive: false });
+
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+  tool = b.dataset.tool;
+  document.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('active', x === b));
+}));
+const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+on('zoomIn', () => zoomAt(1.4));
+on('zoomOut', () => zoomAt(1 / 1.4));
+on('zoomReset', () => { zoom = 1; ox = oy = 0; apply(); });
+on('undo', () => { shapes.pop(); redraw(); });
+on('clear', () => { if (shapes.length) { shapes = []; redraw(); } });
+on('save', () => {
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/png'); a.download = 'plan-rysunek.png'; a.click();
+});
+/* BATTLE ROYALE / RELOAD */
+const mapImg = document.getElementById('mapImg');
+const maps = {
+  br: { src: mapImg.src, shapes },
+  oasis: { src: 'https://fortnite.weirdgloop.org/images/Oasis_-_Island_-_Fortnite_Reload.png?01ec5', shapes: [] }
+};
+let mapName = 'br';
+document.querySelectorAll('[data-map]').forEach(btn => btn.addEventListener('click', () => {
+  maps[mapName].shapes = shapes;
+  mapName = btn.dataset.map;
+  shapes = maps[mapName].shapes;
+  mapImg.src = maps[mapName].src;
+  document.querySelectorAll('[data-map]').forEach(x => x.classList.toggle('map-on', x === btn));
+  zoom = 1; ox = oy = 0; apply(); redraw();
+  notes.value = maps[mapName].notes || '';
+}));
+document.getElementById('mapFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) mapImg.src = maps[mapName].src = URL.createObjectURL(f);
+});
+
+/* AUTOSAVE */
+const notes = document.getElementById('notes');
+function persist() {
+  maps[mapName].shapes = shapes;
+  const data = {};
+  for (const k in maps) data[k] = { shapes: maps[k].shapes, notes: maps[k].notes || '' };
+  try { localStorage.setItem('c8-plan', JSON.stringify(data)); } catch {}
+}
+try {
+  const data = JSON.parse(localStorage.getItem('c8-plan')) || {};
+  for (const k in data) if (maps[k]) Object.assign(maps[k], data[k]);
+} catch {}
+shapes = maps.br.shapes; notes.value = maps.br.notes || ''; redraw();
+notes.addEventListener('input', () => { maps[mapName].notes = notes.value; persist(); });
+on('full', () => document.getElementById('mapView').requestFullscreen?.());
+
+/* COUNTDOWN */
+const EVENTS = [['Reload Championship Qualifier 1', '2027-01-16'], ['World Championship Qualifier 1', '2027-02-13']];
+function countdown() {
+  document.getElementById('countdown').replaceChildren(...EVENTS.map(([name, date]) => {
+    const days = Math.ceil((new Date(date + 'T00:00:00') - Date.now()) / 86400000);
+    const box = document.createElement('div'), big = document.createElement('b');
+    big.textContent = days > 0 ? `za ${days} dni` : 'już się zaczęło';
+    box.append(name, big);
+    return box;
+  }));
+}
+countdown(); setInterval(countdown, 60 * 60 * 1000);
+
+/* WARM-UP TIMER */
+let timer = null;
+const timerText = document.getElementById('timerText');
+warmupAccItems.forEach((item, i) => {
+  const minutes = Number(WARMUP[i].time.match(/(\d+) min/)[1]);
+  const btn = document.createElement('button');
+  btn.className = 'start-timer';
+  btn.textContent = `▶ Start ${minutes} min`;
+  btn.addEventListener('click', () => {
+    clearInterval(timer);
+    const end = Date.now() + minutes * 60000;
+    const tick = () => {
+      const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+      timerText.textContent = left ? `Blok ${i + 1}: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `Blok ${i + 1} skończony ✔`;
+      if (!left) clearInterval(timer);
+    };
+    timer = setInterval(tick, 500); tick();
+  });
+  item.querySelector('.acc-content').append(btn);
+});
+on('timerStop', () => { clearInterval(timer); timerText.textContent = 'Timer zatrzymany'; });
+
+/* MATCH LOG */
+let games = [];
+try { games = JSON.parse(localStorage.getItem('c8-log')) || []; } catch {}
+function showLog() {
+  try { localStorage.setItem('c8-log', JSON.stringify(games)); } catch {}
+  const avg = key => (games.reduce((sum, g) => sum + g[key], 0) / games.length).toFixed(1);
+  const counts = {};
+  games.filter(g => g.reason !== 'Wygrana').forEach(g => counts[g.reason] = (counts[g.reason] || 0) + 1);
+  const worst = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  document.getElementById('logStats').textContent = games.length
+    ? `Mecze: ${games.length} · średnie miejsce: ${avg('place')} · średnie eliminacje: ${avg('kills')}` + (worst ? ` · najczęstszy problem: ${worst[0]} (${worst[1]}×)` : '')
+    : 'Brak meczów.';
+  document.getElementById('logList').replaceChildren(...games.slice(-10).reverse().map(g => {
+    const li = document.createElement('li');
+    li.textContent = `#${g.place} · ${g.kills} elim. · ${g.reason}`;
+    return li;
+  }));
+}
+on('logAdd', () => {
+  const place = Number(document.getElementById('logPlace').value);
+  const kills = Number(document.getElementById('logKills').value);
+  if (!(place >= 1)) { document.getElementById('logPlace').focus(); return; }
+  games.push({ place, kills, reason: document.getElementById('logReason').value });
+  document.getElementById('logPlace').value = document.getElementById('logKills').value = '';
+  showLog();
+});
+on('logUndo', () => { games.pop(); showLog(); });
+showLog();
+
+/* POWER RANKING */
+const PR = `big kǃng mali|39190;M8 Scrоll|38932;M8 Skу.|38917;M8 Pollo 11ǃ|38221;АUR fvǃ|38156;big king vico|38148;havok рixie bääǃ|37840;ROC charyy 23|37723;twis boltzZzero0|37697;Petеrbоt 23|37555;GEN ritualx 10ǃ|37459;HvK SwizzY281|37234;AUR t3eny|37075;XP42 Cr1nge ψ|37073;Focusgoty281yhyh|37065;XP42 Twi 27|37057;ROC Kami|36711;hvk tjinоǃ|36680;ChapGOTY 7|36666;hаvok pablowingu|36644;twis acоrn|36604;T1 demuś 10ǃ|36505;twis cold 11ǃ|36357;Twis Rapid 555|36300;Krаez|36267`
+  .split(';').map((row, i) => { const [nick, points] = row.split('|'); return { rank: i + 1, nick, points: Number(points) }; });
+const alike = { 'а': 'a', 'о': 'o', 'р': 'p', 'у': 'y', 'е': 'e', 'с': 'c', 'ǃ': '!' };
+const plain = text => text.toLowerCase().replace(/[аоруесǃ]/g, c => alike[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const prSearch = document.getElementById('prSearch');
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem('c8-pr')) || []; } catch {}
+function showPR() {
+  const query = prSearch.value.trim();
+  const all = query ? [...saved, ...PR.filter(p => !saved.some(x => plain(x.nick) === plain(p.nick)))] : PR;
+  const found = all.filter(p => plain(p.nick).includes(plain(query)));
+  document.getElementById('prBody').replaceChildren(...found.map(p => {
+    const tr = document.createElement('tr');
+    [p.rank, p.nick, p.points.toLocaleString('pl-PL')].forEach(v => tr.insertCell().textContent = v);
+    return tr;
+  }));
+  const box = document.getElementById('prSummary');
+  box.replaceChildren();
+  if (!query) return;
+  if (found.length === 1) box.append(`${found[0].nick}: miejsce ${found[0].rank} w EU, ${found[0].points.toLocaleString('pl-PL')} PR. `);
+  else if (!found.length) box.append('Nie mam tego gracza. Sprawdź go w linku i dodaj niżej. ');
+  if (!found.length) document.getElementById('prNick').value = query;
+  const link = document.createElement('a');
+  link.href = 'https://fortnitetracker.com/profile/all/' + encodeURIComponent(query);
+  link.target = '_blank'; link.rel = 'noopener';
+  link.textContent = `Sprawdź „${query}” na Fortnite Tracker`;
+  box.append(link);
+}
+prSearch.addEventListener('input', showPR);
+on('prSave', () => {
+  const nick = document.getElementById('prNick').value.trim();
+  const rank = Number(document.getElementById('prRank').value);
+  const points = Number(document.getElementById('prPoints').value);
+  if (!nick || !(rank >= 1) || !(points >= 0)) return;
+  saved = [{ nick, rank, points }, ...saved.filter(x => plain(x.nick) !== plain(nick))];
+  try { localStorage.setItem('c8-pr', JSON.stringify(saved)); } catch {}
+  prSearch.value = nick;
+  document.getElementById('prRank').value = document.getElementById('prPoints').value = '';
+  showPR();
+});
+showPR();
+
+/* MOJE RANKINGI */
+let mine = {};
+try { mine = JSON.parse(localStorage.getItem('c8-mine')) || {}; } catch {}
+function lastThursday() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - (d.getDay() + 3) % 7);
+  return d.getTime();
+}
+function showMine() {
+  document.getElementById('myBody').replaceChildren(...Object.entries(mine).map(([mode, m]) => {
+    const tr = document.createElement('tr');
+    [mode, m.top, m.rank, m.pr].forEach(v => tr.insertCell().textContent = v || '–');
+    return tr;
+  }));
+  const old = Object.values(mine).some(m => m.date < lastThursday());
+  document.getElementById('myInfo').textContent = old
+    ? 'Od ostatniego zapisu był czwartek. Sprawdź ranking i zaktualizuj wyniki.'
+    : 'Po każdym czwartku przypomnę o aktualizacji.';
+}
+on('mySave', () => {
+  const value = id => document.getElementById(id).value.trim();
+  mine[value('myMode')] = { top: value('myTop'), rank: value('myRank'), pr: value('myPr'), date: Date.now() };
+  try { localStorage.setItem('c8-mine', JSON.stringify(mine)); } catch {}
+  showMine();
+});
+showMine();
+
+/* COACH */
+const KNOWLEDGE = [
+  ['wygra wygry zwyci mistrz', 'Napisz rok od 2020 do 2026, np. „2024”, a podam zwycięzców.'],
+  ['2020', 'Zwycięzcy FNCS 2020 (Europa i światowe LAN-y). Season 2: Andilex i Nayte. Invitational: JannisZ. Season 3: TaySon (PC), Flame (konsole). Season 4: Mongraal, Mitr0 i TaySon.'],
+  ['2021', 'Zwycięzcy FNCS 2021 (Europa i światowe LAN-y). Season 5: Hen, JannisZ i Chapix. Season 6: Queasy, TruleX i Jur3ky. All-Star Showdown: TaySon. Season 7: Kiryache, Stormyrite i Toose. Season 8: Setty, Kami i Teeq. Grand Royale: Hen, TaySon i Chapix.'],
+  ['2022', 'Zwycięzcy FNCS 2022 (Europa i światowe LAN-y). Season 1: Hen i Queasy. Season 2: Aqua i Veno. Season 3: JannisZ i Vadeal. Invitational (LAN): Kami i Setty.'],
+  ['2023', 'Zwycięzcy FNCS 2023 (Europa i światowe LAN-y). Major 1: Merstach i TaySon. Major 2: Queasy i Veno. Major 3: Putrick i SwizzY. Global Championship: Cooper i Mero.'],
+  ['2024', 'Zwycięzcy FNCS 2024 (Europa i światowe LAN-y). Major 1: Merstach i Malibuca. Major 2: SwizzY i Vanyak3kk. Major 3: vic0 i Flickzy. Global Championship: Peterbot i Pollo.'],
+  ['2025', 'Zwycięzcy FNCS 2025 (Europa i światowe LAN-y). Major 1: Flickzy, vic0 i Veno. Major 2: Vanyak3kk, MariusCOW i Pixie. Major 3: Tjino, PabloWingu i Fredoxie. Global Championship: SwizzY, Queasy i Merstach.'],
+  ['2026', 'Zwycięzcy FNCS 2026 (Europa i światowe LAN-y). Major 1: Sky i Scroll. Major 1 Summit (LAN): vic0 i Malibuca. Major 2: Sky i Scroll. Global Championship: SwizzY i Pixie. Zwycięzcy FNCS Solo nie mam.'],
+  ['2027 nadchodz', '2027: Reload Championship Qualifier 1 (16–31 stycznia), World Championship Qualifier 1 (13–28 lutego, trio), finał we wrześniu. Sprawdź daty na fortnite.com.'],
+  ['ułam ulam', 'Ułamki: przy dodawaniu sprowadź do wspólnego mianownika. Mnożenie: licznik razy licznik, mianownik razy mianownik. Dzielenie: mnóż przez odwrotność.'],
+  ['procent', 'Procent to setna część. 20% z 50 = 0,20 × 50 = 10.'],
+  ['obwód obwod figur powierzch', 'Pole: prostokąt a·b, trójkąt a·h/2, koło πr². Obwód koła to 2πr.'],
+  ['pitagoras', 'W trójkącie prostokątnym a² + b² = c², gdzie c to przeciwprostokątna.'],
+  ['części mowy czesci mowy rzeczownik czasownik przymiotnik', 'Rzeczownik: kto, co. Czasownik: co robi. Przymiotnik: jaki. Przysłówek: jak, gdzie, kiedy.'],
+  ['przypadk odmian', 'Przypadki: mianownik, dopełniacz, celownik, biernik, narzędnik, miejscownik, wołacz.'],
+  ['angielski present past', 'Present Simple: nawyki (I play). Present Continuous: teraz (I am playing). Past Simple: skończona przeszłość (I played).'],
+  ['histori chrzest grunwald', 'Ważne daty: 966 chrzest Polski, 1410 Grunwald, 1791 Konstytucja 3 maja, 1795 III rozbiór, 1918 niepodległość, 1939–1945 II wojna światowa.'],
+  ['geografi stolic rzek', 'Stolica Polski to Warszawa, najdłuższa rzeka to Wisła, najwyższy szczyt to Rysy. Jest 16 województw.'],
+  ['biologi komórk komork fotosynt', 'Komórka to podstawowa jednostka życia. Fotosynteza: z dwutlenku węgla i wody przy świetle powstają glukoza i tlen.'],
+  ['fizyk prędk predk gęsto', 'Prędkość = droga / czas. Gęstość = masa / objętość.'],
+  ['chemi atom pierwiast', 'Atom ma jądro (protony i neutrony) oraz elektrony. Woda to H₂O, sól kuchenna to NaCl.'],
+  ['surge burza obraże', 'Storm Surge bije graczy z najmniejszym damage, gdy żyje ich za dużo. Zbieraj damage wcześnie z bezpiecznej pozycji i sprawdzaj progi w zakładce Surge.'],
+  ['rotac rotowa strefa zone przemieszcza', 'Rotuj wcześnie. Zaplanuj dwie trasy, miej mobilność i materiały, unikaj otwartego terenu i nie zatrzymuj się na każdy fight.'],
+  ['drop ląd lad spadać', 'Wybierz jedno stałe miejsce i jedno zapasowe. Ćwicz tę samą ścieżkę lootu, aż zrobisz ją bez myślenia.'],
+  ['endgame koncow końców finał', 'W endgame pilnuj materiałów i heali, graj o pozycję, edytuj tylko gdy musisz i ustal, kto prowadzi drużynę.'],
+  ['aim celow strzel', 'Krótko, ale codziennie: tracking, flicki i shotgun. Gotowe mapy masz w zakładce Warm-up.'],
+  ['build budow edit edyt', 'Najpierw czyste edity, potem szybkość. Ćwicz piece control: przejęcie ściany i cone nad przeciwnikiem.'],
+  ['fight walka box', 'Nie bierz walki bez powodu. Zacznij z przewagą: damage, lepsza pozycja albo pełne heale. Po eliminacji uważaj na third party.'],
+  ['trio druży team comms komunik', 'W trio ustalcie role: jeden prowadzi, pozostali dbają o info i support. Mówcie krótko: kto, gdzie, ile HP.'],
+  ['materia mat drewno', 'Farm przy każdej okazji podczas rotacji i pilnuj, żeby wejść w endgame z zapasem.'],
+  ['turniej kwalifik termin kiedy fncs', 'Reload Championship Qualifier 1: 16–31 stycznia 2027. World Championship Qualifier 1: 13–28 lutego 2027.'],
+  ['stres nerw tilt', 'Zrób przerwę, kilka spokojnych oddechów i skup się na następnej decyzji, nie na poprzednim meczu.'],
+  ['sen przerw zmęcz woda', 'Śpij porządnie, rób przerwy co godzinę i miej wodę pod ręką. Zmęczenie psuje decyzje.']
+];
+const chat = document.getElementById('chat'), ask = document.getElementById('ask');
+function say(text, me) {
+  const bubble = document.createElement('div');
+  if (me) bubble.className = 'me';
+  bubble.textContent = text;
+  chat.append(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
+function answer() {
+  const q = ask.value.trim();
+  if (!q) return;
+  say(q, true);
+  const words = q.toLowerCase();
+  const all = KNOWLEDGE.filter(([keys]) => keys.split(' ').some(k => words.includes(k)));
+  const byYear = all.filter(([keys]) => /^202[0-6]$/.test(keys));
+  const hits = byYear.length ? byYear : all.slice(0, 2);
+  if (hits.length) hits.forEach(h => say(h[1]));
+  else say('Tego jeszcze nie wiem. Zapytaj o grę, turnieje (np. 2023) albo szkołę: ułamki, procenty, historię, biologię, fizykę.');
+  ask.value = '';
+}
+on('askBtn', answer);
+ask.addEventListener('keydown', e => { if (e.key === 'Enter') answer(); });
+say('Cześć! O co chcesz zapytać?');
+
+/* STARE WIADOMOŚCI */
+const oldChat = document.getElementById('oldChat');
+let oldMessages = [];
+try { oldMessages = JSON.parse(localStorage.getItem('c8-old-chat')) || []; } catch {}
+function showOldMessages() {
+  oldChat.replaceChildren(...(oldMessages.length ? oldMessages : [{ text: 'Brak starych wiadomości.' }]).map(m => {
+    const bubble = document.createElement('div');
+    if (m.me) bubble.className = 'me';
+    bubble.textContent = m.text;
+    return bubble;
+  }));
+}
+function chatView(old) {
+  chat.hidden = old; oldChat.hidden = !old;
+  document.getElementById('deleteOld').hidden = !old;
+  document.getElementById('showChat').classList.toggle('active', !old);
+  document.getElementById('showOld').classList.toggle('active', old);
+}
+on('showChat', () => chatView(false));
+on('showOld', () => chatView(true));
+on('resetChat', () => {
+  const current = [...chat.children].slice(1).map(b => ({ text: b.textContent, me: b.className === 'me' }));
+  oldMessages = [...oldMessages, ...current].slice(-200);
+  try { localStorage.setItem('c8-old-chat', JSON.stringify(oldMessages)); } catch {}
+  chat.replaceChildren();
+  say('Cześć! O co chcesz zapytać?');
+  showOldMessages();
+  chatView(false);
+});
+on('deleteOld', () => {
+  oldMessages = [];
+  try { localStorage.removeItem('c8-old-chat'); } catch {}
+  showOldMessages();
+});
+showOldMessages();
+
+/* KOLORY */
+const THEMES = [['#6366f1','#a855f7','#ec4899'], ['#06b6d4','#10b981','#84cc16'], ['#ef4444','#f59e0b','#facc15'], ['#2563eb','#06b6d4','#a5f3fc']];
+let theme = 0;
+try { theme = Number(localStorage.getItem('c8-theme')) || 0; } catch {}
+function applyTheme() {
+  THEMES[theme % THEMES.length].forEach((c, i) => document.documentElement.style.setProperty('--accent-' + (i + 1), c));
+}
+on('theme', () => { theme = (theme + 1) % THEMES.length; applyTheme(); try { localStorage.setItem('c8-theme', theme); } catch {} });
+applyTheme();
+
+/* EFEKTY */
+const fx = document.getElementById('fx'), fxc = fx.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let bits = [];
+function size() { fx.width = innerWidth; fx.height = innerHeight; }
+size(); addEventListener('resize', size);
+const spark = (x, y, vx, vy, life, color, r) => bits.push({ x, y, vx, vy, life, color, r });
+function confetti() {
+  if (calm) return;
+  for (let i = 0; i < 180; i++) spark(innerWidth / 2, innerHeight / 3, (Math.random() - .5) * 14, Math.random() * -10, 120, `hsl(${Math.random() * 360},90%,65%)`, 4);
+}
+function frame() {
+  fxc.clearRect(0, 0, fx.width, fx.height);
+  if (bits.length < 40 && Math.random() < .2) spark(Math.random() * fx.width, fx.height, 0, -.6 - Math.random(), 400, 'rgba(167,139,250,.5)', 1.8);
+  bits = bits.filter(b => --b.life > 0);
+  bits.forEach(b => {
+    b.x += b.vx; b.y += b.vy;
+    if (b.r > 3) b.vy += .25;
+    fxc.fillStyle = b.color; fxc.beginPath(); fxc.arc(b.x, b.y, b.r, 0, Math.PI * 2); fxc.fill();
+  });
+  requestAnimationFrame(frame);
+}
+if (!calm) {
+  frame();
+  addEventListener('pointerdown', e => { for (let i = 0; i < 8; i++) spark(e.clientX, e.clientY, Math.cos(i * .785) * 2, Math.sin(i * .785) * 2, 25, '#c4b5fd', 2); });
+}
+on('logAdd', () => { const last = games[games.length - 1]; if (last && last.place === 1) confetti(); });
+
+/* KOPIA ZAPASOWA */
+const KEYS = ['c8-plan', 'c8-log', 'c8-pr', 'c8-mine', 'c8-old-chat', 'c8-theme'];
+on('backup', () => {
+  const data = {};
+  KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = 'c8-surge-kopia.json'; a.click();
+});
+document.getElementById('restore').addEventListener('change', async e => {
+  try {
+    const data = JSON.parse(await e.target.files[0].text());
+    KEYS.forEach(k => { if (typeof data[k] === 'string') localStorage.setItem(k, data[k]); });
+    location.reload();
+  } catch { e.target.value = ''; }
+});
+on('toTop', () => scrollTo({ top: 0, behavior: 'smooth' }));
+
+/* PUNKTY */
+const CUPS = [
+  ['Duos ZB Reload Cash Cup', 'Runda 2 (top 20): 605 pkt (13.12)', '$: w rundzie 2. Pula $16 000.'],
+  ['Duos Reload Cash Cup (Build)', '20. miejsce w rundzie 1: 313 pkt (8.12)', '$: pula $9 900. Próg awansu niepotwierdzony.'],
+  ['Trios Cash Cup Battle Royale', 'Runda 2 (top 33): 403 pkt (7.12)', '$: w rundzie 2.'],
+  ['Squads Victory Cup Battle Royale', 'Runda 2 (top 300): 310 pkt (23.11)', '$: $200 za wygraną w rundzie 2.'],
+  ['Solo Reload Victory Cup', 'Runda 2 (top 1600): 300 pkt (23.10)', '$: $100 za wygraną w rundzie 2.']
+];
+document.getElementById('pointsList').replaceChildren(...CUPS.map(([name, cut, money]) => {
+  const box = document.createElement('div');
+  box.className = 'points';
+  box.append(Object.assign(document.createElement('b'), { textContent: name }));
+  [cut, money, 'PR: brak danych o progu.'].forEach(t => box.append(Object.assign(document.createElement('div'), { textContent: t })));
+  return box;
+}));
+
+/* EKRAN POWITALNY */
+const WELCOME = {
+  en: { title: 'Welcome to C4 Surge!', text: 'A fan-made tournament hub for Fortnite players. Not affiliated with Epic Games.', next: 'Next', tabs: ['Surge: storm surge limits and calculator', 'Warm-up: routine with a timer', 'Events: links to tournaments', 'Game Plan: draw on the map', 'News: game and competitive news', 'Match Log: track your games', 'Coach: simple keyword helper', 'Points: note the points you need'] },
+  pl: { title: 'Witaj w C4 Surge!', text: 'Fanowska strona turniejowa dla graczy Fortnite. Niezwiązana z Epic Games.', next: 'Dalej', tabs: ['Surge: progi storm surge i kalkulator', 'Warm-up: rozgrzewka z timerem', 'Events: linki do turniejów', 'Game Plan: rysowanie po mapie', 'News: wiadomości z gry i turniejów', 'Match Log: dziennik Twoich meczów', 'Coach: prosty pomocnik na słowa kluczowe', 'Points: zapisz potrzebne punkty'] },
+  de: { title: 'Willkommen bei C4 Surge!', text: 'Eine Fanseite für Fortnite-Turnierspieler. Nicht mit Epic Games verbunden.', next: 'Weiter', tabs: ['Surge: Storm-Surge-Grenzen und Rechner', 'Warm-up: Aufwärmen mit Timer', 'Events: Links zu Turnieren', 'Game Plan: auf der Karte zeichnen', 'News: Neuigkeiten zum Spiel und zu Turnieren', 'Match Log: deine Spiele festhalten', 'Coach: einfacher Stichwort-Helfer', 'Points: benötigte Punkte notieren'] }
+};
+const welcome = document.getElementById('welcome');
+function setLang(lang) {
+  const w = WELCOME[lang];
+  document.getElementById('wTitle').textContent = w.title;
+  document.getElementById('wText').textContent = w.text;
+  document.getElementById('wNext').textContent = w.next;
+  document.getElementById('wList').replaceChildren(...w.tabs.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+setLang('en');
+let seen = false;
+try { seen = localStorage.getItem('c8-welcome') === '1'; } catch {}
+welcome.hidden = seen;
+on('wNext', () => { welcome.hidden = true; try { localStorage.setItem('c8-welcome', '1'); } catch {} });
+
+/* LIVE NEWS */
+async function loadNews() {
+  const info = document.getElementById('liveInfo');
+  try {
+    const res = await fetch('https://fortnite-api.com/v2/news/br?language=en');
+    if (!res.ok) throw new Error(res.status);
+    const items = (await res.json()).data.motds;
+    document.getElementById('liveNews').replaceChildren(...items.map(n => {
+      const li = document.createElement('li'), title = document.createElement('b');
+      title.textContent = n.title;
+      li.append(title, n.body);
+      return li;
+    }));
+    info.textContent = 'Ostatnie odświeżenie: ' + new Date().toLocaleTimeString('pl-PL');
+  } catch {
+    info.textContent = 'Nie udało się pobrać wiadomości. Spróbuję ponownie za 10 minut.';
+  }
+}
+loadNews();
+setInterval(loadNews, 10 * 60 * 1000);
+
+window.addEventListener('resize', () => { if (view.clientWidth) apply(); });
+</script>
+</body>
+</html>
